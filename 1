@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un bal, theme one: missing notes quiz</title>
+<meta name="claude:search" content="Interactive missing-notes quiz for the first theme of Berlioz’s Symphonie fantastique, movement 2 (Un bal, the waltz). Random notes are removed from the melody in A major, 3/8. Tap a gap, tap the staff to place the note, then check your answers. Works like a notation fill-in drill.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8ecef;--paper:#fdfdfb;--ink:#14181b;--mut:#56626b;--rule:#c5ccd1;--acc:#1d4fd7;--on:#fff;--ok:#15803d;--bad:#c62828;--hl:rgba(29,79,215,.13);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1215;--paper:#171c20;--ink:#eceff1;--mut:#9aa6ae;--rule:#333d44;--acc:#7da2ff;--on:#0b1020;--ok:#4cc27d;--bad:#ff7b70;--hl:rgba(125,162,255,.2);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1215;--paper:#171c20;--ink:#eceff1;--mut:#9aa6ae;--rule:#333d44;--acc:#7da2ff;--on:#0b1020;--ok:#4cc27d;--bad:#ff7b70;--hl:rgba(125,162,255,.2);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 12px 0}
+h1{font-size:1.45rem;line-height:1.2;margin:0}
+.sub{margin:4px 0 0;color:var(--mut)}
+.how{margin:12px 0 0;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 12px}
+.lab{color:var(--mut)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;color:var(--ink);background:transparent;border:0;padding:8px 14px;min-height:42px;min-width:42px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:8px;padding:8px 16px;min-height:42px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:8px}
+svg{color:var(--ink)}
+svg text{font-family:inherit}
+svg.ln{display:block;max-width:none}
+svg.ln *{pointer-events:none}
+svg.ln .hit{pointer-events:all}
+.stf{stroke:currentColor;stroke-width:.09;fill:none}
+.grid{stroke:currentColor;stroke-width:.05;opacity:.28}
+.stm{stroke:currentColor;stroke-width:.11;fill:none}
+.bm{stroke:currentColor;stroke-width:.5;fill:none}
+.barl{stroke:currentColor;stroke-width:.12}
+.thick{stroke:currentColor;stroke-width:.45}
+.clef{stroke:currentColor;stroke-width:.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.av,.ab,.fl{fill:none;stroke:currentColor}
+.av{stroke-width:.1}.ab{stroke-width:.26}.fl{stroke-width:.3;stroke-linecap:round}
+.rst circle{fill:currentColor}
+.rst path{fill:none;stroke:currentColor;stroke-width:.14;stroke-linecap:round}
+.ts{font-size:3px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:currentColor}
+.c-ok{color:var(--ok)}.c-bad{color:var(--bad)}.c-acc{color:var(--acc)}
+.slot{fill:none;stroke:var(--acc);stroke-width:.12;stroke-dasharray:.3 .22}
+.hit{fill:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gn{font-size:1.15px;text-anchor:middle;fill:var(--mut);font-weight:700}
+.gn.sel{fill:var(--acc)}.gn.ok{fill:var(--ok)}.gn.bad{fill:var(--bad)}
+.band{fill:var(--hl)}
+.band.ok{fill:var(--ok);fill-opacity:.13}.band.bad{fill:var(--bad);fill-opacity:.13}
+.res{margin:14px 0 0}
+.res .sum{font-size:1.2rem;font-weight:700;margin:0 0 6px}
+.res ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.res li{padding:6px 10px;border-left:4px solid var(--rule);background:var(--paper)}
+.res li.ok{border-color:var(--ok)}.res li.bad{border-color:var(--bad)}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:2px solid var(--ink);margin:16px -12px 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.dk{display:flex;gap:14px;align-items:flex-start;justify-content:center;flex-wrap:wrap;max-width:560px;margin:0 auto}
+#pk{touch-action:none;cursor:crosshair;flex:none}
+.side{display:flex;flex-direction:column;gap:8px;min-width:150px;flex:1}
+.info{min-height:2.9em;font-size:.95rem}
+.side .seg button{flex:1;min-width:0;padding:8px 0}
+.row{display:flex;gap:8px}.row .btn{flex:1;padding:8px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Un bal, theme one</h1>
+<p class="sub">Berlioz, Symphonie fantastique, movement 2. A major, 3/8.</p>
+<p class="how">Tap a numbered gap, then tap or drag on the staff at the bottom to place the note. If it needs an accidental, pick it with the buttons.</p>
+<div class="bar">
+<span class="lab" id="cl">Gaps</span>
+<div class="seg" id="cnt" role="group" aria-labelledby="cl"><button data-n="3">3</button><button data-n="5">5</button><button data-n="8">8</button><button data-n="12">12</button></div>
+<button class="btn" id="new">New gaps</button>
+</div>
+<div id="score" class="sheet"></div>
+<div id="res" class="res" aria-live="polite"></div>
+<div class="dock"><div class="dk">
+<svg id="pk" role="img" aria-label="Note picker staff"></svg>
+<div class="side">
+<div id="info" class="info"></div>
+<div class="seg" id="acc" role="group" aria-label="Accidental"><button data-a="">none</button><button data-a="#">♯</button><button data-a="n">♮</button><button data-a="b">♭</button></div>
+<div class="row"><button class="btn pri" id="chk">Check</button><button class="btn" id="clr">Clear</button></div>
+</div>
+</div></div>
+</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),f=v=>Math.round(v*100)/100;
+const LET=['E','F','G','A','B','C','D'],CI={C:0,D:1,E:2,F:3,G:4,A:5,B:6},KEY='FCG';
+const letter=s=>LET[((s%7)+7)%7],oct=s=>4+Math.floor((s+2)/7);
+const alt=(s,a)=>a==='#'?1:a==='b'?-1:a==='n'?0:(KEY.indexOf(letter(s))>=0?1:0);
+const nm=(s,a)=>letter(s)+['♭','','♯'][alt(s,a)+1]+oct(s);
+/* pitch+octave, # = printed sharp, /n = length in sixteenths, r = rest */
+const SRC=[
+['C5/1 B4/1','A4/1 G4/1 A4/1 B4/1 C5/1 D5/1','E5/3 E5#/1 F5/1 G5/1','A5/3 G5/1 B5/1 A5/1','G5/4 F5/2','F5/4 D5/1 C5/1','C5/1 B4/1 B4/1 A4/1 G4/1 A4/1','B4/1 A4#/1 B4/1 E5/1 D5#/1 E5/1','C5/2 r/1 D5/1 C5/1 B4/1'],
+['A4/1 G4/1 A4/1 B4/1 C5/1 D5/1','E5/1 D5#/1 E5/1 E5#/1 F5/1 G5/1','A5/1 G5/1 A5/1 C6/1 B5/1 A5/1','G5/4 F5/1 r/1','F5/4 D5/1 C5/1','C5/1 B4/1 B4/1 A4/1 G4/1 A4/1','B4/1 A4#/1 B4/1 E5/1 D5#/1 E5/1','A4/4 r/2']];
+const notes=[],systems=[];
+SRC.forEach(sys=>{const bars=[];sys.forEach(str=>{const b={notes:[],total:0};str.split(' ').forEach(tok=>{const q=tok.split('/'),p=q[0],n={dur:+q[1],t:b.total,rest:p==='r'};if(!n.rest){n.step=(+p[1])*7+CI[p[0]]-30;n.acc=p[2]==='#'?'#':'';n.id=notes.length;notes.push(n)}b.notes.push(n);b.total+=n.dur});bars.push(b)});systems.push(bars)});
+
+const S={count:5,gaps:[],placed:{},sel:-1,checked:false,acc:''};
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const U=2.8,PAD=1.4,bw=b=>b.total*U+2*PAD;
+const headW=L=>.8+2.9+3.6+(L.first?2.8:0),lw=L=>headW(L)+L.bars.reduce((a,b)=>a+bw(b),0)+.6;
+const good=(id)=>{const n=notes[id],p=S.placed[id];return !!p&&p.step===n.step&&alt(p.step,p.acc)===alt(n.step,n.acc)};
+
+/* glyphs, all in staff-space units */
+const clefP=(x,yG)=>`<path class="clef" transform="translate(${f(x+.5)} ${f(yG)})" d="M1 -.5C-.8 -.5 -1 1.2 .4 1.3C1.6 1.3 1.9 -.4 .9 -1.4C.1 -2.2 .2 -3.5 .9 -4.2C1.6 -3.2 1.3 -1.8 .7 -.8L.6 2.2C.5 3.1 -.5 3 -.3 2.3"/>`;
+const sharpG=(x,c)=>`<path class="av" d="M${f(x-.22)} ${f(c-.95)}V${f(c+1.2)}M${f(x+.22)} ${f(c-1.2)}V${f(c+.95)}"/><path class="ab" d="M${f(x-.55)} ${f(c+.45)}L${f(x+.55)} ${f(c+.1)}M${f(x-.55)} ${f(c-.15)}L${f(x+.55)} ${f(c-.5)}"/>`;
+const flatG=(x,c)=>`<path class="av" d="M${f(x-.3)} ${f(c-1.7)}V${f(c+.55)}C${f(x+.7)} ${f(c+.1)} ${f(x+.8)} ${f(c-1)} ${f(x-.3)} ${f(c-.45)}"/>`;
+const natG=(x,c)=>`<path class="av" d="M${f(x-.3)} ${f(c-1.3)}V${f(c+.5)}M${f(x+.3)} ${f(c-.5)}V${f(c+1.3)}"/><path class="ab" d="M${f(x-.3)} ${f(c+.45)}L${f(x+.3)} ${f(c+.25)}M${f(x-.3)} ${f(c-.3)}L${f(x+.3)} ${f(c-.5)}"/>`;
+const accG=(a,x,c)=>a==='#'?sharpG(x,c):a==='b'?flatG(x,c):natG(x,c);
+function ledg(x,s,Y0){let o='';const L=k=>`<line class="stf" x1="${f(x-1.1)}" x2="${f(x+1.1)}" y1="${f(Y0-k/2)}" y2="${f(Y0-k/2)}"/>`;
+if(s>=10)for(let k=10;k<=s;k+=2)o+=L(k);else if(s<=-2)for(let k=-2;k>=s;k-=2)o+=L(k);return o}
+function restG(x,Y0,dur){const yc=Y0-2,n=dur===1?2:1;let p='<g class="rst">';
+for(let k=0;k<n;k++)p+=`<circle cx="${f(x-.35-.25*k)}" cy="${f(yc-.75+.75*k)}" r=".27"/>`;
+return p+`<path d="M${f(x-.1-.25*(n-1))} ${f(yc-.55+.75*(n-1))}Q${f(x+.4)} ${f(yc-.5)} ${f(x+.55)} ${f(yc-1.05)}L${f(x-.2-.25*(n-1))} ${f(yc+1+.75*(n-1))}"/></g>`}
+function glyph(n,step,acc,cls,stem,Y0){
+const y=s=>f(Y0-s/2),cy=y(step),x=n.x;
+let o=`<g class="c-${cls}">`+ledg(x,step,Y0)+`<ellipse cx="${x}" cy="${cy}" rx=".69" ry=".48" transform="rotate(-18 ${x} ${cy})" fill="currentColor"/>`;
+if(acc)o+=accG(acc,x-1.55,cy);
+if(n.dur===3)o+=`<circle cx="${f(x+1.15)}" cy="${step%2===0?y(step+1):cy}" r=".21" fill="currentColor"/>`;
+if(stem){const bm=n.bm,dir=bm?bm.dir:(step>=4?-1:1),end=bm?bm.end:(dir>0?step+7:step-7),sx=f(x+dir*.62),ye=y(end);
+o+=`<line class="stm" x1="${sx}" x2="${sx}" y1="${cy}" y2="${ye}"/>`;
+if(!bm&&n.dur<4){const nf=n.dur===1?2:1;for(let k=0;k<nf;k++)o+=`<path class="fl" d="M${sx} ${f(ye+dir*k*.85)}c.1 ${dir*.9} 1.3 ${dir*1.1} 1 ${dir*2.5}"/>`}}
+return o+'</g>'}
+
+function drawBar(b,x0,Y0){
+const y=s=>f(Y0-s/2);let o='';
+b.notes.forEach(n=>{n.x=f(x0+PAD+n.t*U+.55);n.bm=null});
+const groups=[];let cur=[];
+b.notes.forEach(n=>{if(!n.rest&&n.dur<4)cur.push(n);else{if(cur.length)groups.push(cur);cur=[]}});if(cur.length)groups.push(cur);
+groups.forEach(g=>{if(g.length<2)return;const a=g[0],z=g[g.length-1],avg=g.reduce((s,n)=>s+n.step,0)/g.length,dir=avg>=4?-1:1,xl=z.x-a.x,t=n=>(n.x-a.x)/xl,sl=Math.max(-2,Math.min(2,(z.step-a.step)*.5));
+const B=dir>0?Math.max(...g.map(n=>n.step+5.5-sl*t(n))):Math.min(...g.map(n=>n.step-5.5-sl*t(n)));
+g.forEach(n=>{n.bm={dir:dir,end:B+sl*t(n)}})});
+const tops=y(14),hgt=f(y(-2)-y(14));
+b.notes.forEach(n=>{
+if(n.rest){o+=restG(n.x,Y0,n.dur);return}
+if(S.gaps.indexOf(n.id)<0){o+=glyph(n,n.step,n.acc,'ink',true,Y0);return}
+const p=S.placed[n.id],sel=S.sel===n.id&&!S.checked,ok=S.checked&&good(n.id),k=S.gaps.indexOf(n.id)+1;
+if(sel||S.checked)o+=`<rect class="band${S.checked?(ok?' ok':' bad'):''}" x="${f(n.x-U/2)}" y="${tops}" width="${U}" height="${hgt}" rx=".3"/>`;
+if(S.checked){o+=glyph(n,n.step,n.acc,'ok',true,Y0);if(!ok&&p)o+=glyph(n,p.step,p.acc,'bad',false,Y0)}
+else if(p)o+=glyph(n,p.step,p.acc,'acc',true,Y0);
+else o+=`<ellipse class="slot" cx="${n.x}" cy="${y(4)}" rx=".78" ry=".56"/>`;
+o+=`<text class="gn ${S.checked?(ok?'ok':'bad'):(sel?'sel':'')}" x="${n.x}" y="${y(-4.4)}">${k}</text>`;
+o+=`<rect class="hit" data-g="${n.id}" x="${f(n.x-U/2)}" y="${tops}" width="${U}" height="${hgt}"/>`});
+groups.forEach(g=>{if(g.length<2)return;const d=g[0].bm.dir,sx=n=>f(n.x+d*.62),yb=n=>Y0-n.bm.end/2,a=g[0],z=g[g.length-1];
+o+=`<line class="bm" x1="${sx(a)}" y1="${f(yb(a))}" x2="${sx(z)}" y2="${f(yb(z))}"/>`;
+let run=[];const flush=()=>{if(run.length>1){const r0=run[0],r1=run[run.length-1],off=d*.78;o+=`<line class="bm" x1="${sx(r0)}" y1="${f(yb(r0)+off)}" x2="${sx(r1)}" y2="${f(yb(r1)+off)}"/>`}run=[]};
+g.forEach(n=>{if(n.dur===1)run.push(n);else flush()});flush()});
+return o}
+
+function lineSVG(L,sp){
+const Wsp=lw(L),Y0=7.8,H=11,y=s=>f(Y0-s/2);
+let o=`<svg class="ln" viewBox="0 0 ${f(Wsp)} ${H}" width="${f(Wsp*sp)}" height="${f(H*sp)}" role="img" aria-label="Staff line of the melody">`;
+for(let i=0;i<5;i++)o+=`<line class="stf" x1=".2" x2="${f(Wsp-.2)}" y1="${y(i*2)}" y2="${y(i*2)}"/>`;
+let x=.8;o+=clefP(x,y(2));x+=2.9;
+[8,5,9].forEach((s,i)=>{o+=sharpG(x+.5+i*1.05,y(s))});x+=3.6;
+if(L.first){o+=`<text class="ts" x="${f(x+.9)}" y="${y(6)}">3</text><text class="ts" x="${f(x+.9)}" y="${y(2)}">8</text>`;x+=2.8}
+L.bars.forEach((b,bi)=>{o+=drawBar(b,x,Y0);x+=bw(b);
+if(L.end&&bi===L.bars.length-1)o+=`<line class="barl" x1="${f(x-.6)}" x2="${f(x-.6)}" y1="${y(8)}" y2="${y(0)}"/><line class="thick" x1="${f(x-.2)}" x2="${f(x-.2)}" y1="${y(8)}" y2="${y(0)}"/>`;
+else o+=`<line class="barl" x1="${f(x)}" x2="${f(x)}" y1="${y(8)}" y2="${y(0)}"/>`});
+return o+'</svg>'}
+
+function buildLines(k){const L=[];
+systems.forEach((bars,si)=>{const rest=bars.slice();let pk=null;if(si===0)pk=rest.shift();
+if(si===0&&k===1)L.push({bars:[pk],first:true});
+for(let i=0;i<rest.length;i+=k){const c=rest.slice(i,i+k);let first=false;if(si===0&&i===0&&k>1){c.unshift(pk);first=true}L.push({bars:c,first:first})}});
+L[L.length-1].end=true;return L}
+
+/* picker */
+const PSP=18,PW=10.6,PH=10.8,PY=8.4,PX=8.65;let ghost=null;
+const pk=$('pk');pk.setAttribute('viewBox','0 0 '+PW+' '+PH);pk.setAttribute('width',PW*PSP);pk.setAttribute('height',PH*PSP);
+function pkRender(){
+const y=s=>f(PY-s/2);let o='';
+for(let s=-2;s<=14;s++)if(s<0||s>8||s%2)o+=`<line class="grid" x1="6.9" x2="${PW-.2}" y1="${y(s)}" y2="${y(s)}"/>`;
+for(let i=0;i<5;i++)o+=`<line class="stf" x1=".2" x2="${PW-.2}" y1="${y(i*2)}" y2="${y(i*2)}"/>`;
+o+=clefP(.7,y(2));[8,5,9].forEach((s,i)=>{o+=sharpG(4.2+i*1.05,y(s))});
+const cur=S.placed[S.sel],gs=ghost!==null?ghost:(cur?cur.step:null);
+if(gs!==null&&!S.checked){const a=ghost!==null?S.acc:(cur?cur.acc:''),cy=y(gs);
+o+=`<g class="c-acc"${ghost!==null?' opacity=".6"':''}>`+ledg(PX,gs,PY)+`<ellipse cx="${PX}" cy="${cy}" rx=".69" ry=".48" transform="rotate(-18 ${PX} ${cy})" fill="currentColor"/>`+(a?accG(a,PX-1.55,cy):'')+'</g>'}
+pk.innerHTML=o}
+const stepAt=e=>{const r=pk.getBoundingClientRect(),yy=(e.clientY-r.top)/(r.height||1)*PH;return Math.max(-3,Math.min(15,Math.round((PY-yy)*2)))};
+pk.addEventListener('pointermove',e=>{ghost=stepAt(e);pkRender()});
+pk.addEventListener('pointerdown',e=>{ghost=stepAt(e);pkRender();if(pk.setPointerCapture)try{pk.setPointerCapture(e.pointerId)}catch(_){}});
+pk.addEventListener('pointerup',e=>{const s=stepAt(e);ghost=null;place(s)});
+pk.addEventListener('pointerleave',()=>{ghost=null;pkRender()});
+pk.addEventListener('pointercancel',()=>{ghost=null;pkRender()});
+
+/* state changes */
+function select(i,scroll){S.sel=i;S.acc=S.placed[i]?S.placed[i].acc:'';render();
+if(scroll){const el=document.querySelector('[data-g="'+i+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}}
+function place(s){if(S.sel<0||S.checked)return;S.placed[S.sel]={step:s,acc:S.acc};
+let next=S.gaps.find(g=>g>S.sel&&!S.placed[g]);if(next===undefined)next=S.gaps.find(g=>!S.placed[g]);
+if(next!==undefined)select(next,true);else render()}
+function newQuiz(){const ids=notes.map(n=>n.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=ids[i];ids[i]=ids[j];ids[j]=t}
+S.gaps=ids.slice(0,S.count).sort((a,b)=>a-b);S.placed={};S.checked=false;S.sel=S.gaps[0];S.acc='';render()}
+function results(){const R=$('res');if(!S.checked){R.innerHTML='';return}
+let ok=0;const li=S.gaps.map((id,k)=>{const n=notes[id],p=S.placed[id],g=good(id);if(g)ok++;
+const t=g?'Right: '+nm(n.step,n.acc):(p?'You put '+nm(p.step,p.acc)+', answer is '+nm(n.step,n.acc):'Left empty, answer is '+nm(n.step,n.acc));
+return `<li class="${g?'ok':'bad'}"><b>${k+1}.</b> ${t}</li>`}).join('');
+R.innerHTML=`<p class="sum">${ok} of ${S.gaps.length} right</p><ul>${li}</ul>`}
+function dock(){const i=S.gaps.indexOf(S.sel),p=S.placed[S.sel];
+$('info').innerHTML=S.checked?'Checked. Results are under the score.':(i<0?'':'Gap <b>'+(i+1)+'</b> of '+S.gaps.length+'<br>'+(p?'Placed '+nm(p.step,p.acc):'Tap the staff to place it'));
+[...$('acc').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===S.acc)));
+$('chk').textContent=S.checked?'Try again':'Check'}
+function render(){
+const sc=$('score'),W=Math.max(260,sc.clientWidth-16);let lines,mw;
+for(const k of [8,4,2,1]){lines=buildLines(k);mw=Math.max(...lines.map(lw));if(W/mw>=9||k===1)break}
+const sp=Math.min(15,W/mw);
+sc.innerHTML=lines.map(L=>lineSVG(L,sp)).join('');
+results();dock();pkRender();
+[...$('cnt').children].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===S.count)))}
+
+$('score').addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-g]');if(g&&!S.checked)select(+g.dataset.g)});
+$('cnt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.count=+b.dataset.n;newQuiz()}});
+$('new').addEventListener('click',newQuiz);
+$('acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.checked)return;S.acc=b.dataset.a;if(S.placed[S.sel])S.placed[S.sel].acc=S.acc;render()});
+$('clr').addEventListener('click',()=>{S.placed={};S.checked=false;S.sel=S.gaps[0];S.acc='';render()});
+$('chk').addEventListener('click',()=>{
+if(S.checked){S.placed={};S.checked=false;S.sel=S.gaps[0];S.acc='';render();return}
+S.checked=true;render();const r=$('res');if(r.scrollIntoView)r.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,120)});
+newQuiz();
+})();
+</script>
+</body>
+</html>
